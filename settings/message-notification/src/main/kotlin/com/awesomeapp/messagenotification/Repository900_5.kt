@@ -1,0 +1,34 @@
+package com.awesomeapp.messagenotification
+
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import javax.inject.Inject
+import javax.inject.Singleton
+import com.awesomeapp.alarmmessage.Api864_6
+import com.awesomeapp.notemessage.Api868_6
+import com.awesomeapp.metricmessage.Api860_6
+
+
+@Singleton
+class Repository900_5 @Inject constructor(
+    private val api0: Api864_6,
+    private val api1: Api868_6,
+    private val api2: Api860_6
+) {
+    suspend fun getData(): String = withContext(Dispatchers.IO) {
+            coroutineScope {
+                val apis = listOf<suspend () -> String>(
+                    { api0.fetchData() },
+                        { api1.fetchData() },
+                        { api2.fetchData() }
+                )
+                val results = apis.map { fetcher ->
+                    async { fetcher() }
+                }.awaitAll()
+                results.joinToString("")
+            }
+    }
+}
